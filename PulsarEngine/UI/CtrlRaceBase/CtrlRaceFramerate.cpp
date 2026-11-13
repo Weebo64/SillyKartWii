@@ -2,6 +2,7 @@
 #include <UI/CtrlRaceBase/CustomCtrlRaceBase.hpp>
 #include <PulsarSystem.hpp>
 #include <Settings/Settings.hpp>
+#include <UI/RainbowHUD.hpp>
 
 extern float CurrentFramerate; // provided by FramerateMonitor.cpp
 
@@ -101,7 +102,28 @@ void CtrlRaceFramerate::OnUpdate() {
 
     SpeedArg args(hundreds, tens, units, dot, tenths, hundredths, thousandths);
     this->Animate(&args);
-    return;
+    
+    // ===== Rainbow Integration Point =====
+    // i made this cause hah funny colors - weebo 
+    u8 rainbowSetting = Settings::Mgr::Get().GetSettingValue(
+        Settings::SETTINGSTYPE_MISC, 
+        SETTINGMISC_RADIO_RAINBOW_HUD
+    );
+    
+    if(rainbowSetting == MISCSETTING_RAINBOW_HUD_ENABLED) {
+        u8 r, g, b;
+        RainbowHUD::GetColors(r, g, b);  // Get synchronized color for this frame
+        
+        // Apply colors to all framerate digit panes (same pane names as speedometer)
+        SetPaneColors(this, "speed0", r, g, b);
+        SetPaneColors(this, "speed1", r, g, b);
+        SetPaneColors(this, "speed2", r, g, b);
+        SetPaneColors(this, "speed3", r, g, b);
+        SetPaneColors(this, "speed4", r, g, b);
+        SetPaneColors(this, "speed5", r, g, b);
+        SetPaneColors(this, "speed6", r, g, b);
+        SetPaneColors(this, "kmh", r, g, b);
+    }
 }
 
 void CtrlRaceFramerate::Animate(const SpeedArg* args) {

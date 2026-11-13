@@ -3,6 +3,8 @@
 #include <Settings/Settings.hpp>
 #include <MarioKartWii/Race/RaceInfo/RaceInfo.hpp>
 #include <SillyKartWii.hpp>
+#include <UI/RainbowHUD.hpp>
+#include <UI/CtrlRaceBase/CustomCtrlRaceBase.hpp>
 
 // Credits: Hinz, Bodacious
 // Ported from MKW-SP by Pablo Stebler
@@ -113,6 +115,50 @@ void CtrlRaceInputViewer::OnUpdate() {
             setStick(stick);
         }
     }
+    
+    // ===== Rainbow Integration Point =====
+    // i made this cause hah funny colors - weebo
+    u8 rainbowSetting = Settings::Mgr::Get().GetSettingValue(
+        Settings::SETTINGSTYPE_MISC, 
+        SETTINGMISC_RADIO_RAINBOW_HUD
+    );
+    
+    if(rainbowSetting == MISCSETTING_RAINBOW_HUD_ENABLED) {
+        u8 r, g, b;
+        RainbowHUD::GetColors(r, g, b);  // Get synchronized color for this frame
+        
+        // Apply to D-pad state panes (DpadOff, DpadUp, DpadDown, DpadLeft, DpadRight)
+        for(int i = 0; i < DpadState_Count; ++i) {
+            char name[32];
+            const char* stateName = DpadStateToName((DpadState)i);
+            snprintf(name, 32, "Dpad%s", stateName);
+            SetPaneColors(this, name, r, g, b);
+        }
+        
+        // Apply to acceleration state panes (AccelOff, AccelPressed)
+        for(int i = 0; i < AccelState_Count; ++i) {
+            char name[32];
+            const char* stateName = AccelStateToName((AccelState)i);
+            snprintf(name, 32, "Accel%s", stateName);
+            SetPaneColors(this, name, r, g, b);
+        }
+        
+        // Apply to trigger state panes (TriggerL/R/BD + Off/Pressed combinations)
+        for(int i = 0; i < Trigger_Count; ++i) {
+            const char* triggerName = TriggerToName((Trigger)i);
+            for(int j = 0; j < TriggerState_Count; ++j) {
+                char name[32];
+                const char* stateName = TriggerStateToName((TriggerState)j);
+                snprintf(name, 32, "Trigger%s%s", triggerName, stateName);
+                SetPaneColors(this, name, r, g, b);
+            }
+        }
+        
+        // Apply to analog stick panes (stick position indicator and backdrop)
+        SetPaneColors(this, "Stick", r, g, b);
+        SetPaneColors(this, "StickBackdrop", r, g, b);
+    }
+    // When rainbow is disabled, HudSlotColorEnable (called in Init) applies static colors
 }
 
 u32 CtrlRaceInputViewer::Count() {

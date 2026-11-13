@@ -1,4 +1,4 @@
-// Charge Jump code by Weebo64
+﻿// Charge Jump code by Weebo64
 
 
 #include <kamek.hpp>

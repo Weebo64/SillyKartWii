@@ -190,5 +190,16 @@ void FovSetting() {
 }
 static PageLoadHook FOV(FovSetting);
 
+// Double Items Setting
+void DoubleItemsSetting() {
+    U16_DOUBLE_ITEMS = 0x0000; // Reset to disabled
+    
+    // Check if Double Items is enabled in settings
+    if(Settings::Mgr::Get().GetSettingValue(Settings::SETTINGSTYPE_MISC, SETTINGMISC_RADIO_DOUBLE_ITEMS) == MISCSETTING_DOUBLE_ITEMS_ENABLED) {
+        U16_DOUBLE_ITEMS = 0x0001; // Enable Double Items
+    }
+}
+static PageLoadHook DOUBLEITEMS(DoubleItemsSetting);
+
 }
 }

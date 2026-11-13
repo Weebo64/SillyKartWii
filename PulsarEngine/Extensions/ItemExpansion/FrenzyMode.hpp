@@ -27,12 +27,7 @@ static const u8 MAX_SIMULTANEOUS_FRENZIES_12 = 2;
 static const u8 MAX_SIMULTANEOUS_FRENZIES_24 = 4;
 
 static const ItemId FRENZY_BLACKLIST[] = {
-    BULLET_BILL,
-    GOLDEN_MUSHROOM,
-    THUNDER_CLOUD,
-    POW_BLOCK,
-    LIGHTNING,
-    BLOOPER
+    // put items here lol
 };
 
 struct FrenzyInfo {

@@ -2723,3 +2723,9 @@ GetCountry__13SystemManagerCFRUib = 0x8000af78
 
 #RKNet USERHandler
 CreateSendPacket__Q25RKNet11USERHandlerFv = 0x8066300c
+
+#ui
+GetCurSection__12CtrlRaceTimeFv = 0x807f8288
+IsPaused__12CtrlRaceTimeFP7Section = 0x807f8280
+OnUpdate__12CtrlRaceTimeFv = 0x807f7ec0
+InitSelf__12CtrlRaceTimeFv = 0x807f7c6c

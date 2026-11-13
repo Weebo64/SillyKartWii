@@ -93,6 +93,7 @@ u16 GCInput = 0;
 u16 ClassicInput = 0;
 u16 U16_FREE_ROAM = 0;
 u8 U8_BATTLE_CHECK = 0;
+u16 U16_DOUBLE_ITEMS = 0;
 
 // Countdown Mode variables (defined in Countdown.cpp as extern "C")
 // u16 U16_GAMEPLAYG = 0;

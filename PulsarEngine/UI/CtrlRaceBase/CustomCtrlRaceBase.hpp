@@ -4,7 +4,7 @@
 #include <MarioKartWii/UI/Page/RaceHUD/RaceHUD.hpp>
 #include <UI/UI.hpp>
 
-//A builder to create any kind of ctrlracebase by registering a count and a create function
+// A builder to create any kind of ctrlracebase by registering a count and a create function
 namespace Pulsar {
 namespace UI {
 
@@ -25,7 +25,31 @@ private:
     static CustomCtrlBuilder* sHooks;
 };
 
-}//namespace UI
-}//namespace Pulsar
+/**
+ * @brief Apply RGB colors to a named pane while preserving alpha channel
+ * 
+ * Helper function for rainbow color integration. Safely applies RGB values to a UI pane's
+ * TEV color registers without modifying the alpha channel. Used by race UI controls
+ * (speedometer, input viewer, race timer) to apply rainbow color cycling.
+ * 
+ * @param control The LayoutUIControl containing the target pane (must not be null)
+ * @param paneName The name of the pane to colorize (must not be null)
+ * @param r Red component (0-255)
+ * @param g Green component (0-255)
+ * @param b Blue component (0-255)
+ * 
+ * Error handling:
+ * - Validates control and paneName pointers before access
+ * - Silently returns if pane is not found (graceful degradation)
+ * - Silently returns if pane has no material (e.g., text pane, null pane)
+ * 
+ * Rainbow integration:
+ * Call this from OnUpdate() methods with colors from RainbowHUD::GetColors()
+ * when SETTINGMISC_RADIO_RAINBOW_HUD is set to MISCSETTING_RAINBOW_HUD_ENABLED
+ */
+void SetPaneColors(LayoutUIControl* control, const char* paneName, u8 r, u8 g, u8 b);
+
+} // namespace UI
+} // namespace Pulsar
 
 #endif

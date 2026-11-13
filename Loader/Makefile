@@ -21,11 +21,11 @@ OBJS := $(LOADER_BUILD)/mkw.o $(LOADER_BUILD)/kamek.o
 # Match Loader/build.bat include order (cwd = Loader for local includes).
 CFLAGS := -I- \
 	-i . \
-	-i $(REPO_ROOT)/KamekInclude \
-	-i $(REPO_ROOT)/GameSource \
-	-i $(REPO_ROOT)/GameSource/MarioKartWii \
-	-i $(REPO_ROOT)/PulsarEngine \
-	-opt all -inline auto -enum int -proc gekko -fp hard \
+	-i ../KamekInclude \
+	-i ../GameSource \
+	-i ../GameSource/MarioKartWii \
+	-i ../PulsarEngine \
+	-opt all -inline auto -enum int -fp hard \
 	-sdata 0 -sdata2 0 -maxerrors 1 -func_align 4 \
 	$(CFLAGS)
 

@@ -1,6 +1,8 @@
 #include <MarioKartWii/Kart/KartManager.hpp>
 #include <UI/CtrlRaceBase/Speedometer.hpp>
+#include <UI/CtrlRaceBase/CustomCtrlRaceBase.hpp>
 #include <Settings/Settings.hpp>
+#include <UI/RainbowHUD.hpp>
 
 namespace Pulsar {
 namespace UI {
@@ -106,6 +108,31 @@ void CtrlRaceSpeedo::OnUpdate() {
 
     SpeedArg args(hundreds, tens, units, dot, tenths, hundredths, thousandths);
     this->Animate(&args);
+    
+    // ===== Rainbow Integration Point =====
+    // i made this cause hah funny colors - weebo
+    u8 rainbowSetting = Settings::Mgr::Get().GetSettingValue(
+        Settings::SETTINGSTYPE_MISC, 
+        SETTINGMISC_RADIO_RAINBOW_HUD
+    );
+    
+    if(rainbowSetting == MISCSETTING_RAINBOW_HUD_ENABLED) {
+        u8 r, g, b;
+        RainbowHUD::GetColors(r, g, b);  // Get synchronized color for this frame
+        
+        // Apply to all 7 speedometer digit panes (speed0-speed6) and unit label (kmh)
+        // SetPaneColors handles null checks and gracefully skips missing panes
+        SetPaneColors(this, "speed0", r, g, b);
+        SetPaneColors(this, "speed1", r, g, b);
+        SetPaneColors(this, "speed2", r, g, b);
+        SetPaneColors(this, "speed3", r, g, b);
+        SetPaneColors(this, "speed4", r, g, b);
+        SetPaneColors(this, "speed5", r, g, b);
+        SetPaneColors(this, "speed6", r, g, b);
+        SetPaneColors(this, "kmh", r, g, b);
+    }
+    // When rainbow is disabled, HudSlotColorEnable (called in Init) applies static colors
+    
     return;
 }
 
@@ -117,5 +144,6 @@ void CtrlRaceSpeedo::Animate(const SpeedArg* args) {
         group.PlayAnimationAtFrameAndDisable(0, frame);
     }
 }
-}//namespace UI
-}//namespace Pulsar
+
+} // namespace UI
+} // namespace Pulsar

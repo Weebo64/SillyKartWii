@@ -1,4 +1,4 @@
-#include <UI/CtrlRaceBase/CustomCtrlRaceBase.hpp>
+﻿#include <UI/CtrlRaceBase/CustomCtrlRaceBase.hpp>
 
 namespace Pulsar {
 namespace UI {
@@ -21,5 +21,20 @@ void CustomCtrlBuilder::BuildCustomRaceCtrls(Pages::RaceHUD& racePage, u32 baseC
     }
 }
 kmCall(0x808562d0, CustomCtrlBuilder::BuildCustomRaceCtrls);
-}//namespace UI
-}//namespace Pulsar
+
+void SetPaneColors(LayoutUIControl* control, const char* paneName, u8 r, u8 g, u8 b) {
+    if(control == nullptr || paneName == nullptr) return;
+    
+    nw4r::lyt::Pane* pane = control->layout.GetPaneByName(paneName);
+    if(pane == nullptr) return;
+    
+    nw4r::lyt::Material* material = pane->GetMaterial();
+    if(material == nullptr) return;
+    
+    material->tevColours[1].r = r;
+    material->tevColours[1].g = g;
+    material->tevColours[1].b = b;
+}
+
+} // namespace UI
+} // namespace Pulsar

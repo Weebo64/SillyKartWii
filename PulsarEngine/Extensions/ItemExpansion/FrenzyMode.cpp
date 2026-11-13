@@ -82,7 +82,8 @@ void FrenzyManager::Reset() {
 }
 
 bool FrenzyManager::CanItemBeFrenzied(ItemId item) const {
-    for (u32 i = 0; i < sizeof(FRENZY_BLACKLIST) / sizeof(ItemId); i++) {
+    // Blacklist is currently empty (size = 0), so this loop never executes
+    for (u32 i = 0; i < 0; i++) {
         if (item == FRENZY_BLACKLIST[i]) {
             return false;
         }

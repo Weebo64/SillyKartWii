@@ -49,21 +49,25 @@ void GetHUDColor(void* self, RGBA16* c0, RGBA16* c1) {
         RainbowHUD::Update();
         u8 r, g, b;
         RainbowHUD::GetColors(r, g, b);
-        hudR = r;
-        hudG = g;
-        hudB = b;
+        c0->red = r;
+        c0->green = g;
+        c0->blue = b;
+        c0->alpha = 0xFD;
+        c1->red = r;
+        c1->green = g;
+        c1->blue = b;
+        c1->alpha = 0xFD;
     } else {
         UpdateHUDColor();
+        c0->red = hudR;
+        c0->green = hudG;
+        c0->blue = hudB;
+        c0->alpha = 0xFD;
+        c1->red = hudR;
+        c1->green = hudG;
+        c1->blue = hudB;
+        c1->alpha = 0xFD;
     }
-    
-    c0->red = hudR;
-    c0->green = hudG;
-    c0->blue = hudB;
-    c0->alpha = 0xFD;
-    c1->red = hudR;
-    c1->green = hudG;
-    c1->blue = hudB;
-    c1->alpha = 0xFD;
 }
 kmBranch(0x805f03dc, GetHUDColor);
 kmBranch(0x805f0440, GetHUDColor);
