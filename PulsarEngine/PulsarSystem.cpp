@@ -184,8 +184,8 @@ void System::UpdateContext() {
             isFeather &= (ottOffline == OTTSETTING_OFFLINE_FEATHER);
             isUMTs &= ~settings.GetSettingValue(Settings::SETTINGSTYPE_OTT, SETTINGOTT_ALLOWUMTS);
         }
-        // Enable ChargeJump in offline mode
-        isChargeJump = true;
+        //Charge Jump follows the Misc setting offline. Friend rooms take the host bit instead.
+        isChargeJump = settings.GetSettingValue(Settings::SETTINGSTYPE_MISC, SETTINGMISC_RADIO_CHARGE_JUMP) == MISCSETTING_CHARGE_JUMP_ENABLED;
     }
     
     if(mode == MODE_VS_RACE) {
