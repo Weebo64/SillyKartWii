@@ -117,7 +117,7 @@ static u8 GetFreeTable(CharacterId character) {
 }
 
 static void ReadFolders() {
-    const s32 root = DVD::ConvertPathToEntryNum(foldersRoot);
+    const s32 root = GetMyStuff();
     if(root < 0 || !IsFolder(root)) return;
     rootEntry = root;
 

@@ -3,6 +3,7 @@
 
 #include <kamek.hpp>
 #include <core/rvl/OS/OSBootInfo.hpp>
+#include <core/egg/mem/Heap.hpp>
 
 namespace Pulsar {
 namespace DiscFiles {
@@ -13,7 +14,9 @@ struct Entry {
     u32 size;
 };
 
-inline const Entry* GetEntries() { return static_cast<const Entry*>(OS::BootInfo::mInstance.FSTLocation); }
+void ReadFromChannel(const char* modFolder, EGG::Heap* heap);
+const Entry* GetEntries();
+s32 GetMyStuff();
 inline bool IsFolder(u32 idx) { return (GetEntries()[idx].typeName >> 24) != 0; }
 inline const char* GetName(u32 idx) {
     const Entry* entries = GetEntries();

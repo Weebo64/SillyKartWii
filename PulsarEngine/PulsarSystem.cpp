@@ -10,6 +10,7 @@
 #include <Gamemodes/OnlineTT/OnlineTT.hpp>
 #include <Gamemodes/FreeRoam/FRMgr.hpp>
 //#include <Gamemodes/RealMarioKart/RealMarioKartMgr.hpp>  // TODO: Enable when properly implemented
+#include <IO/DiscFiles.hpp>
 #include <Settings/Settings.hpp>
 #include <Config.hpp>
 #include <SlotExpansion/CupsConfig.hpp>
@@ -69,6 +70,7 @@ void System::Init(const ConfigFile& conf) {
     CupsConfig::sInstance = new CupsConfig(conf.GetSection<CupsHolder>());
     this->info.Init(conf.GetSection<InfoHolder>().info);
     this->InitIO(type);
+    DiscFiles::ReadFromChannel(this->modFolderName, this->heap);
     this->InitSettings(&conf.GetSection<CupsHolder>().trophyCount[0]);
 
 

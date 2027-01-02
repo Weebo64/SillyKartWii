@@ -24,7 +24,7 @@ static u32 GetHash(const char* name) {
 }
 
 static u32 GetEntry(Kind kind, u32 wanted) {
-    const s32 root = DVD::ConvertPathToEntryNum("/My Stuff");
+    const s32 root = GetMyStuff();
     if(root < 0 || !IsFolder(root) || wanted > MAX_FOLDERS) return 0;
     u32 count = 0;
     for(u32 parent = root + 1; parent < GetEnd(root); parent = GetEnd(parent)) {

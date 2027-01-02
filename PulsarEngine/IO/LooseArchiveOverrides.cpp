@@ -15,8 +15,10 @@
 #include <PulsarSystem.hpp>
 #include <SillyKartWii.hpp>
 #include <IO/LooseArchiveOverrides.hpp>
+#include <IO/DiscFiles.hpp>
 #include <IO/MyStuffFolders.hpp>
 #include <CustomCharacters/CharacterFolders.hpp>
+#include <CustomCharacters/CustomCharacters.hpp>
 #include <Settings/Settings.hpp>
 #include <include/c_stdio.h>
 #include <include/c_stdlib.h>
@@ -202,9 +204,7 @@ static char sLastUIArchiveBase[32] = "";
 static LooseOverrideScratch sLooseOverrideScratch = {};
 
 static const char* GetModsRoot() {
-    static const char* root = nullptr;
-    if (root == nullptr) root = DVD::ConvertPathToEntryNum("/My Stuff") >= 0 ? "/My Stuff" : "/CharacterLayers";
-    return root;
+    return DiscFiles::GetMyStuff() >= 0 ? "/My Stuff" : "/CharacterLayers";
 }
 
 static bool AreLooseArchiveOverridesEnabled() {
@@ -1236,12 +1236,13 @@ static bool ModsRootExistsOnSD() {
 
 static bool ResolveFSTDirByPath(const char* path, u32 entryCount, u32& outIndex, u32& outEnd) {
     if (IsEmpty(path)) return false;
-    const s32 entryNum = DVD::ConvertPathToEntryNum(path);
+    const s32 myStuff = DiscFiles::GetMyStuff();
+    const s32 entryNum = myStuff >= 0 ? myStuff : DVD::ConvertPathToEntryNum(path);
     if (entryNum < 0) return false;
     if (static_cast<u32>(entryNum) >= entryCount) {
         return false;
     }
-    const FSTEntry* entries = static_cast<const FSTEntry*>(OS::BootInfo::mInstance.FSTLocation);
+    const FSTEntry* entries = reinterpret_cast<const FSTEntry*>(DiscFiles::GetEntries());
     // The DVD scan walks a directory range directly, so `/patches` must resolve to a directory entry.
     if (!FSTEntryIsDir(entries[entryNum])) {
         return false;
@@ -1943,9 +1944,8 @@ static bool IsScanBuildComplete(const ScanBuildState& state, u32 maxTaggedCount,
 }
 
 static bool FindModsDirInFST(u32& outIndex, u32& outEnd) {
-    if (OS::BootInfo::mInstance.FSTLocation == nullptr) return false;
-
-    const FSTEntry* entries = static_cast<const FSTEntry*>(OS::BootInfo::mInstance.FSTLocation);
+    const FSTEntry* entries = reinterpret_cast<const FSTEntry*>(DiscFiles::GetEntries());
+    if (entries == nullptr) return false;
     const u32 entryCount = entries[0].size;
     if (entryCount == 0) return false;
     return ResolveFSTDirByPath(GetModsRoot(), entryCount, outIndex, outEnd);
@@ -1959,7 +1959,7 @@ static void ScanModsDirDVD(ScanBuildState& state, u32 maxTaggedCount, u32 maxWho
     SetModsRootPath(GetModsRoot());
     sModsRootPresent = true;
 
-    const FSTEntry* fst = static_cast<const FSTEntry*>(OS::BootInfo::mInstance.FSTLocation);
+    const FSTEntry* fst = reinterpret_cast<const FSTEntry*>(DiscFiles::GetEntries());
     const u32 entryCount = fst[0].size;
     // Abort on malformed directory bounds before walking raw FST indices.
     if (modsIndex >= entryCount || modsEnd > entryCount || modsEnd <= modsIndex) {
@@ -2025,8 +2025,14 @@ static void ScanModsDirDVD(ScanBuildState& state, u32 maxTaggedCount, u32 maxWho
             continue;
         }
 
-        if (ScanModdingArchiveFile(state, maxTaggedCount, maxBRSARCount, relativePath, entry.size)) continue;
-        AddScannedEntry(state, maxTaggedCount, maxWholeFileCount, maxBRSARCount, relativePath, entry.size);
+        u32 fileSize = entry.size;
+        char fullPath[OVERRIDE_MAX_PATH];
+        if (fileSize == 0 && BuildOverridePathWithRoot(GetModsRoot(), relativePath, nullptr, fullPath, sizeof(fullPath))) {
+            CustomCharacters::DiscFileSize(fullPath, fileSize);
+        }
+
+        if (ScanModdingArchiveFile(state, maxTaggedCount, maxBRSARCount, relativePath, fileSize)) continue;
+        AddScannedEntry(state, maxTaggedCount, maxWholeFileCount, maxBRSARCount, relativePath, fileSize);
     }
 }
 
